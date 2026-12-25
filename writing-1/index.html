@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercise 1: Sports Spending (Writing Task 2)</title>
+<link rel="icon" href="../assets/nest%20icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ebdf;--card:#fffaf2;--panel:#fbf4e8;--field:#f6eee2;--line:#d9c8b4;--text:#3a2e27;--muted:#7a685b;
+--primary:#b95a40;--primary2:#a14c35;--deep:#7d3a26;--onp:#fff;--ok:#3f8a1f;--bad:#c0392b;--amber:#b7791f;--hl:#ffdf7a;--shadow:0 10px 30px #6b4a3424;--fs:16px}
+:root[data-theme="dark"]{--bg:#26201c;--card:#1d1815;--panel:#221c18;--field:#2f2822;--line:#4a3d34;--text:#fcece8;--muted:#b3a59c;
+--primary:#df9a88;--primary2:#e9ad9c;--deep:#a96a58;--onp:#231a15;--ok:#7fc241;--bad:#e0554a;--amber:#f2c477;--hl:#6f5d22;--shadow:0 10px 30px #0006;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:var(--fs)/1.65 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+h1,h2,h3{font-family:Montserrat,Nunito,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* start screen */
+#start{height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px;background:radial-gradient(circle at 50% 0,var(--field),var(--bg) 70%)}
+.card{margin:auto;width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--primary);border-radius:20px;box-shadow:var(--shadow);padding:32px 34px;text-align:center}
+.card img{width:156px;height:156px;object-fit:contain;margin:-20px 0 -26px}
+.card h1{font-size:22px;margin:14px 0 2px}
+.card p{margin:0 0 18px;color:var(--muted)}
+.card label{display:block;text-align:left;font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.card input{width:100%;padding:11px 14px;margin-bottom:16px;border:2px solid var(--line);border-radius:12px;background:var(--field)}
+.card input:focus{border-color:var(--primary);outline:none}
+.card .primary{width:100%}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+
+/* buttons */
+.primary,.outline{border-radius:14px;font-weight:800;padding:8px 20px}
+.primary{border:0;background:var(--primary);color:var(--onp);box-shadow:0 4px 0 var(--deep)}
+.primary:hover{background:var(--primary2)}
+.outline{border:2px solid var(--line);background:transparent;box-shadow:0 4px 0 var(--line)}
+.primary:active,.outline:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+.icon{border:0;background:none;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.icon:hover{background:var(--field)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* layout: rounded cards with soft shadows */
+#exam{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:12px}
+header,.pane{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 20px;position:relative;z-index:25}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:64px;height:64px;object-fit:contain;margin:-8px 0}
+.brand span{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.actions .icon{width:36px}.actions .primary,.actions .outline{padding:8px 14px}
+#clock{width:260px;text-align:center;padding:5px 16px 9px;background:var(--panel);border:2px solid var(--line);border-radius:14px}
+#clock .t{display:flex;justify-content:center;align-items:center;gap:8px;line-height:1.3}
+#clock b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#clock .bar{height:7px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}
+#clock .bar i{display:block;height:100%;width:100%;background:var(--primary);border-radius:99px;transition:width 1s linear}
+#clock.warn{border-color:var(--amber)}#clock.warn b,#clock.warn svg{color:var(--amber)}#clock.warn .bar i{background:var(--amber)}
+#clock.low{border-color:var(--bad)}#clock.low b,#clock.low svg{color:var(--bad)}#clock.low .bar i{background:var(--bad)}
+
+/* settings menu */
+.menuwrap{position:relative}
+#settings{position:absolute;right:0;top:48px;width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0004;padding:16px;z-index:30}
+#settings h3{margin:0 0 8px;font-size:13px}
+.sizes{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.sizes button{text-align:left;border:2px solid var(--line);background:var(--field);border-radius:10px;padding:5px 12px}
+.sizes button.on{border-color:var(--primary);font-weight:800}
+.switch{display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
+.switch input{appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:.2s}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked{background:var(--primary)}.switch input:checked::after{left:23px}
+
+/* panes */
+.tabs{display:none}
+main{flex:1;min-height:0;display:flex;position:relative}
+.pane{overflow-y:auto;min-width:0}
+#passage{flex:0 0 50%;background:var(--panel);padding:28px 36px}
+#passage h2{font-size:1.5em;color:var(--primary);margin:0}
+#passage h1{font-size:1.75em;text-align:center;line-height:1.3;margin:22px 0 14px}
+#passage p{margin:0 0 1.2em}
+#passage .sub{text-align:center;font-style:italic;color:var(--muted);margin:-6px 0 20px}
+#divider{flex:0 0 16px;cursor:col-resize;position:relative;touch-action:none}
+#divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px 2px;font-size:16px;line-height:1.2;user-select:none;z-index:2}
+
+
+/* highlight, notes */
+mark{background:var(--hl);color:inherit;cursor:pointer}
+mark.noted{border-bottom:2px solid var(--primary)}
+#pop{position:fixed;background:var(--text);color:var(--card);border-radius:10px;box-shadow:0 6px 16px #0004;display:flex;z-index:40;transform:translate(-50%,-115%)}
+#pop button{background:none;border:0;color:inherit;padding:8px 14px;font-size:14px;font-weight:800}
+#pop button+button{border-left:1px solid var(--muted)}
+#notes{position:absolute;right:0;top:0;bottom:0;width:min(320px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px #0004;padding:18px;overflow-y:auto;z-index:20}
+#notes h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+#notes q{display:block;font-size:13px;color:var(--muted)}
+#notes textarea{width:100%;min-height:70px;margin:4px 0;border:2px solid var(--line);border-radius:12px;background:var(--field);padding:8px}
+#notes .del{border:0;background:none;color:var(--bad);font-size:13px;padding:0;margin-bottom:14px}
+
+/* modal */
+.back{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{background:var(--card);border:2px solid var(--line);border-top:5px solid var(--primary);border-radius:20px;box-shadow:0 20px 50px #0006;width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:28px;text-align:center;position:relative}
+.modal.sm{max-width:440px}
+.modal h2{margin:6px 0 8px;font-size:22px}
+.modal .x{position:absolute;right:14px;top:12px}
+
+/* key vocab: dark yellow button, small pop-up under it */
+.vbtn{display:inline-flex;flex:none;align-items:center;gap:6px;height:46px;padding:0 14px 0 6px;border:0;border-radius:14px;background:#d99a00;color:#231700;box-shadow:0 4px 0 #94660a;font-weight:800;white-space:nowrap}
+.vbtn img{width:50px;height:50px;object-fit:contain}
+.vbtn:hover,.vbtn[aria-expanded=true]{background:#c48a00}
+.vbtn:active{transform:translateY(4px);box-shadow:none}
+#vocab{position:absolute;right:10px;top:6px;width:300px;max-width:calc(100% - 20px);max-height:min(430px,calc(100% - 12px));overflow-y:auto;z-index:20;background:var(--card);border:1px solid var(--line);border-top:4px solid #d99a00;border-radius:16px;box-shadow:0 14px 36px #0005;padding:10px 12px 4px;font-size:.92em;line-height:1.45}
+#vocab h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:1.05em}
+#vocab h3 .icon{width:28px;height:28px}
+.vtabs{display:flex;gap:6px;margin-bottom:8px}
+.vtabs button{flex:1;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:2px;font-weight:800;font-size:.9em;color:var(--muted)}
+.vtabs button.on{border-color:#d99a00;color:var(--text)}
+#vocab details{background:var(--field);border:1px solid var(--line);border-left:4px solid #d99a00;border-radius:10px;margin-bottom:6px;padding:0 12px}
+#vocab summary{-webkit-tap-highlight-color:transparent;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none;font-weight:800}
+#vocab summary::-webkit-details-marker{display:none}
+#vocab summary::after{content:"+";font-size:1.25em;line-height:1;color:var(--muted)}
+#vocab details[open] summary::after{content:"−"}
+#vocab summary small{font-weight:600;color:var(--muted)}
+#vocab details p{margin:0 0 2px}
+.vi{font-weight:700}
+.sim{color:var(--muted)}.sim b{color:var(--text)}
+
+@media(max-width:1279px){.vbtn span{display:none}.vbtn{padding:0 8px}}
+@media(min-width:861px) and (max-width:1100px){#clock{width:210px}#clock .word{display:none}header .brand span{display:none}}
+@media(min-width:861px) and (max-width:960px){#full{display:none}#clock{width:170px}header{padding:10px}}
+
+@media(max-width:860px){
+ .vbtn{height:36px;width:42px;padding:0;justify-content:center;border-radius:10px;box-shadow:0 3px 0 #94660a}
+ .vbtn img{width:42px;height:42px}
+}
+@media(max-width:860px){
+ #exam{gap:8px;padding:8px}
+ header{grid-template-columns:auto 1fr auto;padding:8px;gap:6px}
+ .brand span,#full,#divider{display:none}
+ .brand img{width:46px;height:46px}
+ #clock{width:auto;font-size:12px;padding:2px 8px 6px}#clock b{font-size:17px}#clock svg,#clock .word{display:none}
+ .actions{gap:4px}.primary,.outline{padding:5px 9px;font-size:13px}.actions .icon{width:32px}
+ .tabs{display:flex;gap:8px}
+ .tabs button{flex:1;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px;font-weight:800;color:var(--muted)}
+ .tabs button.on{border-color:var(--primary);color:var(--text)}
+ #passage{flex:1 1 100%!important;padding:18px}
+ main[data-view=passage] #work,main[data-view=work] #passage{display:none}
+}
+@media(min-width:601px) and (max-width:860px){#clock{width:240px;justify-self:center}}
+@media(max-width:400px){
+ .brand{display:none}header{grid-template-columns:auto 1fr}.actions{gap:2px}.actions .primary,.actions .outline{padding:5px 6px}.actions .icon{width:29px}
+}
+/* ===== writing page ===== */
+/* the reading exercises' box: soft fill, side bar that colours when in use */
+.block{background:var(--field);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;box-shadow:0 6px 16px #6b4a3418}
+.block:hover,.block:focus-within{border-left-color:var(--primary)}
+
+/* left: the task */
+#passage .ital{font-style:italic;color:var(--muted);margin:0 0 .7em}
+#passage .prompt{border-left-color:var(--primary);padding:16px 20px;margin:0 0 1.3em;font-weight:800}
+#passage .prompt p:last-child{margin:0}
+#passage .least{border-top:1px solid var(--line);padding-top:1.1em;font-weight:700}
+.hltools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.88em;color:var(--muted)}
+
+/* right: outline window above the essay window */
+#work{flex:1;min-width:0;display:flex;flex-direction:column}
+#work .pane{display:flex;flex-direction:column;overflow:hidden}
+#outline{flex:0 0 50%;min-height:0}
+#writing{flex:1;min-height:0}
+#split{flex:0 0 14px;cursor:row-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+#split span{width:44px;height:5px;border-radius:99px;background:var(--line)}
+#split:hover span{background:var(--primary)}
+.whead{flex:none;display:flex;align-items:center;gap:6px 12px;padding:10px 16px 8px 20px}
+.whead h2{margin:0 auto 0 0;font-size:1.2em;color:var(--primary);white-space:nowrap}
+/* small clocks, drawn like the header clock */
+.mini{padding:2px 12px 6px;background:var(--panel);border:2px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.mini div{display:flex;justify-content:center;align-items:center;gap:6px;line-height:1.4}
+.mini svg{width:16px;height:16px}
+.mini b{font-size:16px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.mini .bar{display:block;height:5px;border-radius:99px;background:var(--line);margin-top:2px;overflow:hidden}
+.mini i{display:block;height:100%;width:100%;border-radius:99px;background:var(--primary);transition:width 1s linear}
+.mini.idle{opacity:.6}
+.mini.warn{border-color:var(--amber)}.mini.warn b,.mini.warn svg{color:var(--amber)}.mini.warn i{background:var(--amber)}
+.mini.low{border-color:var(--bad)}.mini.low b,.mini.low svg{color:var(--bad)}.mini.low i{background:var(--bad)}
+/* small 3D buttons */
+.small{border:2px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);padding:1px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.small:hover:not(:disabled){border-color:var(--primary)}
+.small:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+
+/* the outline is one notebook page: every row is exactly one rule high, so text sits on the lines */
+#sheet{--rule:30px;flex:1;min-height:0;overflow-y:auto;margin:0 16px 16px;padding:0 16px var(--rule) 14px;line-height:var(--rule);
+ background:repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),var(--line) calc(var(--rule) - 1px) var(--rule)) local,var(--field)}
+#sheet h3{margin:0;height:var(--rule);overflow:hidden;font:800 1em/var(--rule) Nunito,system-ui,sans-serif;color:var(--primary);white-space:nowrap;text-overflow:ellipsis}
+#sheet>div+div{padding-top:var(--rule)}
+#sheet h3 small{font-size:.88em;line-height:1;font-weight:600;color:var(--muted)}
+.line{display:flex;align-items:flex-start;gap:8px;cursor:text}
+.line>span:first-child{flex:none;font-weight:700;color:var(--muted)}
+.line:focus-within>span:first-child{color:var(--primary)}
+/* the hidden copy of the text sets the height, so each line grows as it is typed */
+.grow{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.grow::after{content:attr(data-v) " ";visibility:hidden}
+.grow::after,.grow textarea{grid-area:1/1;min-width:0;width:100%;margin:0;padding:0;border:0;border-radius:0;font:inherit;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.grow textarea{display:block;height:100%;background:none;color:var(--text);resize:none;overflow:hidden;outline:none}
+.grow textarea::placeholder{color:var(--muted);opacity:.7;font-weight:400}
+/* hints are lighter than typed text, so the copy must match or it would wrap differently */
+.grow:has(textarea:placeholder-shown)::after{font-weight:400}
+/* extra idea lines at the end of each section: always one blank line more than is written */
+.extra::after{content:attr(data-v) "\A  ";min-height:calc(var(--rule)*2)}
+
+/* the essay: one free box */
+.tools{display:flex;gap:6px}
+#paper{flex:1;min-height:0;display:flex;margin:0 16px;background:var(--card);overflow:hidden}
+#essay{flex:1;min-width:0;display:block;resize:none;border:0;outline:none;background:none;padding:12px 18px;font-size:var(--fs);line-height:1.8}
+.count{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 20px 10px;font-size:14px;font-weight:700}
+#target{color:var(--amber)}#target.met{color:var(--ok)}
+
+@media(min-width:861px) and (max-width:1100px){.mini .word{display:none}}
+@media(min-width:861px) and (max-width:960px){.whead{padding:8px 10px 8px 14px;gap:6px}.tools{gap:4px}.small{padding:1px 8px}#sheet,#paper{margin-left:10px;margin-right:10px}}
+
+/* review window, messages, finish screen */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:18px 0;text-align:left}
+.grid div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--muted)}
+.grid div b{color:var(--text)}
+.checks{text-align:left;padding:10px 16px;margin-bottom:6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:2px 0;cursor:pointer}
+.checks input{width:18px;height:18px;margin:4px 0 0;accent-color:var(--primary);flex:none}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:16px}
+#toast{position:fixed;left:12px;right:12px;top:104px;margin:0 auto;width:fit-content;max-width:calc(100% - 24px);pointer-events:none;background:var(--text);color:var(--card);padding:8px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 8px 24px #0004;text-align:center}
+#finish{height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px}
+#finish .card{max-width:760px}
+#finish .primary{width:auto}
+#finish .bird{width:170px;height:140px;margin:0 auto 6px}
+#finish .say{font-weight:800;font-size:1.1em;color:var(--text)}
+.note{margin:12px 0;padding:10px 14px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;text-align:left}
+.note.bad{border-left-color:var(--bad)}.note.wait{border-left-color:var(--amber)}
+.essay{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;max-height:46vh;overflow:auto;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#vocab details p:last-child{margin-bottom:8px}
+
+@media(max-width:860px){
+ #work{flex:1 1 100%;overflow-y:auto;gap:8px}
+ #split{display:none}
+ #outline,#writing{flex:none;overflow:visible}
+ #sheet{overflow:visible;flex:none;margin:0 10px 12px;padding:0 10px var(--rule) 10px}
+ #paper{flex:none;margin:0 10px}
+ .whead{padding-left:14px}
+ #essay{height:55vh;padding:12px 14px}
+ .count{padding:6px 14px 8px}
+ #toast{top:70px}
+ #finish{padding:14px}#finish .card{padding:24px 18px}
+}
+@media(max-width:480px){.line{flex-wrap:wrap;gap:0 8px}.grow{flex:1 1 200px}.mini .word{display:none}.whead{padding:8px 10px;gap:6px}.tools{gap:3px}.tools .small{padding:1px 7px}.mini svg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="start">
+ <form class="card" id="form" novalidate>
+  <img src="../assets/nest%20icon.png" alt="NEST logo">
+  <h1 id="heading"></h1>
+  <p id="facts"></p>
+  <div id="resume" hidden><p id="resumeText"></p><button type="button" class="primary" id="resumeBtn">Resume</button> <button type="button" class="outline" id="overBtn">Start over</button></div>
+  <div id="fields">
+   <label for="name">Student name</label><input id="name" autocomplete="off" spellcheck="false">
+   <label for="cls">Class code</label><input id="cls" autocomplete="off" spellcheck="false" placeholder="e.g. N04A">
+   <div class="err" id="err" role="alert"></div>
+   <button class="primary">Start test</button>
+  </div>
+ </form>
+</div>
+
+<div id="exam" hidden>
+ <header>
+  <div class="brand"><img src="../assets/nest%20icon.png" alt="NEST"><span id="who"></span></div>
+  <div id="clock" role="timer">
+   <div class="t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b id="num">20</b> <span id="unit">minutes</span> <span class="word">remaining</span></span></div>
+   <div class="bar"><i id="fill"></i></div>
+  </div>
+  <div class="actions">
+   <button class="icon" id="noteBtn" title="Notes" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M16 4H5v17h12v-4M8 9h6M8 13h4M14 16l7-7-2-2-7 7v2z"/></svg></button>
+   <button class="icon" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/></svg></button>
+   <div class="menuwrap">
+    <button class="icon" id="menuBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div id="settings" hidden>
+     <h3>Text size</h3>
+     <div class="sizes"><button data-fs="16">Standard</button><button data-fs="19">Large</button><button data-fs="22">Extra large</button></div>
+     <label class="switch">Dark mode <input type="checkbox" id="dark" role="switch"></label>
+    </div>
+   </div>
+   <button type="button" class="vbtn" id="vocabBtn" title="Key vocab" aria-label="Key vocab" aria-expanded="false" hidden><img src="../assets/yellow.png" alt=""><span>Key vocab</span></button>
+   <button class="outline" id="reviewBtn">Review</button>
+   <button class="primary" id="submitBtn">Submit</button>
+  </div>
+ </header>
+ <div class="tabs"><button data-v="passage" class="on">Task</button><button data-v="work">Writing</button></div>
+ <main id="main" data-view="passage">
+  <section class="pane" id="passage" aria-label="Writing task"></section>
+  <div id="divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize panels"><span>⇔</span></div>
+  <div id="work">
+   <section class="pane" id="outline" aria-label="Outline">
+    <div class="whead"><h2>Outline</h2><div class="mini" data-clock="plan"></div></div>
+    <div id="sheet" class="block"></div>
+   </section>
+   <div id="split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize outline"><span></span></div>
+   <section class="pane" id="writing" aria-label="Your essay">
+    <div class="whead"><h2>Your essay</h2><div class="tools"><button type="button" class="small" data-clip="cut">Cut</button><button type="button" class="small" data-clip="copy">Copy</button><button type="button" class="small" data-clip="paste">Paste</button></div><div class="mini" data-clock="write"></div></div>
+    <div id="paper" class="block"><textarea id="essay" aria-label="Your essay" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></textarea></div>
+    <div class="count"><span>Word count: <b id="wc">0</b></span><span id="target"></span></div>
+   </section>
+  </div>
+  <aside id="notes" aria-label="Notes" hidden></aside>
+  <aside id="vocab" aria-label="Key vocab" hidden></aside>
+ </main>
+</div>
+
+<div id="finish" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="pop" hidden><button type="button" id="popNote">Note</button><button type="button" id="popHl">Highlight</button></div>
+<div class="back" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="box"></div></div>
+
+<script>
+/* ================= EDIT THIS BLOCK FOR EACH EXERCISE ================= */
+const TEST = {
+  id: 'writing-1',                      // unique per exercise, so saved attempts never collide
+  number: 1,
+  task: 2,                              // Writing Task 1 or 2, shown in the name and sent to the sheet
+  title: 'Sports Spending',
+  questionType: 'discuss',              // agree | discuss | causes | posneg | two (sets the outline hints)
+
+  minutesOutline: 10,                   // outline clock first, then writing; the header counts both together
+  minutesWriting: 40,
+  minWords: 250,
+
+  sendToSheet: true,                    // false = no sending, students use the Copy button only
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec',
+
+  taskLine: 'You should spend about 40 minutes on this task.',
+  prompt: 'Some people think the government should spend money on big sports events, such as the Olympics. Others think the money should be used to help children play sports.',
+  question: 'Discuss both views and give your opinion.',
+  reasonLine: 'Give reasons for your answer and include any relevant examples from your own knowledge or experience.',
+  wordLine: 'Write at least 250 words.',
+
+  checklist: ['Every sentence has a subject and a verb.', 'Verbs agree with their subjects.', 'Plurals and articles are checked.', 'I used at least two collocations.', 'There is no new idea in the conclusion.'],
+
+  /* key vocab: 5 words and 5 phrases on this topic, about band 7; vi = Vietnamese */
+  vocab: {
+    words: [
+      {term: 'allocate', type: 'v', vi: 'phân bổ (ngân sách, nguồn lực)', similar: ['assign', 'set aside']},
+      {term: 'prestige', type: 'n', vi: 'uy tín, danh tiếng', similar: ['status', 'reputation']},
+      {term: 'infrastructure', type: 'n', vi: 'cơ sở hạ tầng', similar: ['facilities', 'public works']},
+      {term: 'sedentary', type: 'adj', vi: 'ít vận động, ngồi nhiều', similar: ['inactive', 'desk-bound']},
+      {term: 'discipline', type: 'n', vi: 'tính kỷ luật', similar: ['self-control', 'willpower']}
+    ],
+    phrases: [
+      {term: 'a financial burden', vi: 'gánh nặng tài chính', similar: ['a heavy cost']},
+      {term: 'boost national pride', vi: 'nâng cao niềm tự hào dân tộc', similar: ['make people proud of their country']},
+      {term: 'have a lasting impact on', vi: 'có ảnh hưởng lâu dài đến', similar: ['have a long-term effect on']},
+      {term: 'tackle childhood obesity', vi: 'giải quyết tình trạng béo phì ở trẻ em', similar: ['reduce weight problems in children']},
+      {term: 'promote an active lifestyle', vi: 'khuyến khích lối sống năng động', similar: ['encourage people to exercise']}
+    ]
+  }
+};
+
+/* ============ THE STANDARD NEST OUTLINE (same for every exercise) ============
+   Each line is [headline, faint hint]. Add or remove a line here to change the guide. */
+const THESIS = {
+  agree: '“I [strongly/partly] agree that ... because ... and ...”',
+  discuss: '“This essay will discuss both views before explaining why I believe ...”',
+  causes: '“This is mainly due to A and B, and can be tackled by C.”',
+  posneg: '“I believe this is a [positive/negative] development.”',
+  two: 'Name your answer to Q1 and Q2 in one sentence.'
+};
+const ROLES = {   // what Body 1 and Body 2 are for
+  agree: ['your strongest reason', 'your second reason, or a concession and rebuttal'],
+  discuss: ['view 1', 'view 2 plus your own view'],
+  causes: ['the problems or causes', 'the solutions'],
+  posneg: ['the side you disagree with (brief)', 'your preferred side (stronger)'],
+  two: ['your answer to Q1', 'your answer to Q2']
+};
+const BODY = [
+  ['Topic sentence:', '“The main reason is that ...” One clear claim.'],
+  ['Explain:', '“This is because ... As a result, ...”'],
+  ['Example:', '“For instance, ...” or “In Vietnam, ...” Be specific.']
+];
+const OUTLINE = [
+  {title: 'Introduction', lines: [
+    ['S1: Paraphrase:', 'The topic in your own words.'],
+    ['S2: Thesis:', THESIS[TEST.questionType]]
+  ]},
+  {title: 'Body 1', role: ROLES[TEST.questionType][0], lines: BODY},
+  {title: 'Body 2', role: ROLES[TEST.questionType][1], lines: BODY},
+  {title: 'Conclusion', lines: [
+    ['S1: Restate thesis:', '“In conclusion, ...” in new words.'],
+    ['S2: Summary:', 'Your two main points in one sentence. No new ideas.']
+  ]}
+];
+/* ===================================================================== */
+
+(() => {
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = 'nest_' + TEST.id, MIN = 60000;
+const PLAN = TEST.minutesOutline * MIN, WRITE = TEST.minutesWriting * MIN, DUR = PLAN + WRITE;
+const NAME = `Exercise ${TEST.number}: ${TEST.title} (Writing Task ${TEST.task})`;
+const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform);
+const PHONE = matchMedia('(max-width:860px)');
+const NOSPELL = 'spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"';
+const words = s => s.trim() ? s.trim().split(/\s+/).length : 0;
+const paragraphs = () => S.essay.split(/\n+/).map(p => p.trim()).filter(Boolean);
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+document.title = $('heading').textContent = NAME;
+$('facts').textContent = `${TEST.minutesOutline} minutes outline · ${TEST.minutesWriting} minutes writing`;
+let S = null, timer = null, discard = false;
+const save = () => { if (S && !discard) set(KEY, JSON.stringify(S)) };
+
+/* phone: one side at a time */
+function view(v) { hidePop(); $('main').dataset.view = v; all('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)) }
+all('.tabs button').forEach(b => b.onclick = () => { side(null); view(b.dataset.v) });
+
+/* settings: text size, dark mode (light is the default) */
+function textSize(px) { document.documentElement.style.setProperty('--fs', px + 'px'); $('sheet').style.setProperty('--rule', Math.round(px * 1.875) + 'px'); all('.sizes button').forEach(b => b.classList.toggle('on', b.dataset.fs == px)); set('nest_ielts_fs', px) }
+function theme(t) { document.documentElement.dataset.theme = t; $('dark').checked = t === 'dark'; set('nest_ielts_theme', t) }
+all('.sizes button').forEach(b => b.onclick = () => textSize(b.dataset.fs));
+$('dark').onchange = e => theme(e.target.checked ? 'dark' : 'light');
+textSize(get('nest_ielts_fs') || 16); theme(get('nest_ielts_theme') || 'light');
+$('menuBtn').onclick = e => { e.stopPropagation(); $('settings').hidden = !$('settings').hidden };
+document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('settings').hidden = true });
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+/* draggable dividers: task | writing, and outline above essay */
+function drag(bar, axis, box, target, min, max) {
+  const put = p => target.style.flexBasis = Math.min(max, Math.max(min, p)) + '%';
+  bar.onpointerdown = e => { e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.onpointermove = m => {
+    const r = box.getBoundingClientRect(); put(axis === 'x' ? (m.clientX - r.left) / r.width * 100 : (m.clientY - r.top) / r.height * 100) } };
+  bar.onpointerup = bar.onpointercancel = () => bar.onpointermove = null;
+  bar.onkeydown = e => {
+    const d = {x: {ArrowLeft: -2, ArrowRight: 2}, y: {ArrowUp: -2, ArrowDown: 2}}[axis][e.key]; if (!d) return;
+    e.preventDefault(); put((axis === 'x' ? target.offsetWidth / box.offsetWidth : target.offsetHeight / box.offsetHeight) * 100 + d);
+  };
+}
+drag($('divider'), 'x', $('main'), $('passage'), 25, 65);
+drag($('split'), 'y', $('work'), $('outline'), 15, 75);
+
+/* messages and dialogs (no browser pop-ups) */
+let toastTimer = null, opener = null;
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 5000) }
+const PAGES = ['start', 'exam', 'finish'];
+function modal(html, wide) {
+  opener = document.activeElement;
+  $('box').className = 'modal' + (wide ? '' : ' sm'); $('box').innerHTML = '<button type="button" class="icon x" aria-label="Close" data-close>✕</button>' + html;
+  $('modal').hidden = false; PAGES.forEach(p => $(p).inert = true);
+  $('box').querySelector('[data-focus]')?.focus();
+}
+function close() {
+  if ($('modal').hidden) return;
+  $('modal').hidden = true; PAGES.forEach(p => $(p).inert = false); opener?.focus?.({preventScroll: true});
+}
+$('modal').onclick = e => { if (e.target.closest('[data-close]') || e.target === $('modal')) close() };
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('modal').hidden) return close(); side(null); hidePop(); $('settings').hidden = true });
+
+/* side panels: key vocab and notes, one at a time */
+function side(name) {
+  $('vocab').hidden = name !== 'vocab'; $('notes').hidden = name !== 'notes';
+  $('vocabBtn').setAttribute('aria-expanded', name === 'vocab');
+}
+
+/* key vocab: words and phrases for this topic, same cards as the reading exercises */
+const vcard = w => `<details name="vocab-card"><summary><span>${esc(w.term)}${w.type ? ` <small>(${esc(w.type)})</small>` : ''}</span></summary><p class="vi" lang="vi">${esc(w.vi)}</p><p class="sim">Similar: <b>${w.similar.map(esc).join(', ')}</b></p></details>`;
+{
+  const {words: w, phrases: p} = TEST.vocab;
+  $('vocab').innerHTML = `<h3>Key vocab <button type="button" class="icon" id="vclose" aria-label="Close key vocab">✕</button></h3><div class="vtabs"><button type="button" data-t="words" class="on">Words (${w.length})</button><button type="button" data-t="phrases">Phrases (${p.length})</button></div><div data-list="words">${w.map(vcard).join('')}</div><div data-list="phrases" hidden>${p.map(vcard).join('')}</div>`;
+}
+$('vocabBtn').hidden = false;
+$('vocabBtn').onclick = () => side($('vocab').hidden ? 'vocab' : null);
+$('vocab').onclick = e => {
+  if (e.target.closest('#vclose')) return side(null);
+  const t = e.target.closest('[data-t]'); if (!t) return;
+  all('#vocab [data-t]').forEach(b => { b.classList.toggle('on', b === t); $('vocab').querySelector(`[data-list="${b.dataset.t}"]`).hidden = b !== t });
+};
+// The bird picture keeps wide empty margins, so it is zoomed to its drawing.
+// name: [side of the square file, left, top, right, bottom of the drawing]
+const ART = {'yellow.png': [300, 62, 50, 215, 223], 'approved.png': [1500, 185, 196, 1280, 1345], 'queencard.png': [2048, 570, 285, 1536, 1656]};
+function fitArt(img) {
+  const a = ART[(img.getAttribute('src') || '').split('/').pop()];
+  const css = getComputedStyle(img), W = parseFloat(css.width), H = parseFloat(css.height);
+  if (!a || img.naturalWidth !== a[0] || img.naturalHeight !== a[0] || !W || !H) { img.style.transform = img.style.clipPath = ''; return; }
+  const [S0, x0, y0, x1, y1] = a, m = Math.min(W, H), k = Math.min(W / (x1 - x0), H / (y1 - y0)) * S0 / m;
+  img.style.transform = `scale(${k}) translate(${(.5 - (x0 + x1) / 2 / S0) * m / W * 100}%, ${(.5 - (y0 + y1) / 2 / S0) * m / H * 100}%)`;
+  const edge = (part, full) => `${((full - m) / 2 + part * m) / full * 100}%`;
+  img.style.clipPath = `inset(${edge(y0 / S0, H)} ${edge(1 - x1 / S0, W)} ${edge(1 - y1 / S0, H)} ${edge(x0 / S0, W)})`;
+}
+const fitAll = () => [...document.images].forEach(i => { if (i.complete && i.naturalWidth) fitArt(i) });
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitArt(e.target) }, true);
+addEventListener('resize', () => { fitAll(); hidePop() });
+
+/* the task, with highlights and notes kept if the page reloads */
+const task = () => `<h2>WRITING TASK ${TEST.task}</h2><div>${esc(TEST.taskLine)}</div><h1>${esc(TEST.title)}</h1><p class="ital">Write about the following topic:</p><div class="block prompt"><p>${esc(TEST.prompt)}</p><p>${esc(TEST.question)}</p></div><p>${esc(TEST.reasonLine)}</p><p class="least">${esc(TEST.wordLine)}</p>`;
+function buildTask() {
+  $('passage').innerHTML = `<div id="text">${task()}</div><div class="hltools"><button type="button" class="small" id="clearHl">Clear all highlights</button><span>Select words to highlight them. Click a highlight to remove it.</span></div>`;
+  const plain = $('text').textContent;
+  if (S.marked) { $('text').innerHTML = S.marked; if ($('text').textContent !== plain) { $('text').innerHTML = task(); S.notes = {} } }
+  $('clearHl').onclick = () => { all('#text mark:not(.noted)').forEach(unwrap); marksChanged() };
+  marksChanged();
+}
+const unwrap = m => { const p = m.parentNode; m.replaceWith(...m.childNodes); p.normalize() };
+function marksChanged() { $('clearHl').disabled = !document.querySelector('#text mark:not(.noted)'); S.marked = document.querySelector('#text mark') ? $('text').innerHTML : ''; save() }
+let range = null;
+function hidePop() { $('pop').hidden = true }
+document.addEventListener('pointerup', e => {
+  if (e.target.closest?.('#pop')) return;
+  if (e.target.closest?.('input,textarea')) return hidePop();
+  setTimeout(() => {
+    const s = getSelection(), box = $('text');
+    if (!box || s.isCollapsed || !s.toString().trim()) return hidePop();
+    const r = s.getRangeAt(0); if (!box.contains(r.commonAncestorContainer)) return hidePop();
+    range = r.cloneRange(); const b = r.getBoundingClientRect(); $('pop').hidden = false;
+    const half = $('pop').offsetWidth / 2 + 8;
+    Object.assign($('pop').style, {left: Math.min(innerWidth - half, Math.max(half, b.left + b.width / 2)) + 'px', top: Math.max(60, b.top) + 'px'});
+  });
+});
+$('passage').addEventListener('scroll', hidePop, {passive: true});
+function mark() {
+  if (!range) return null;
+  const m = document.createElement('mark'), top = range.commonAncestorContainer;
+  const cuttable = n => { for (n = n.nodeType === 3 ? n.parentElement : n; n && n !== top; n = n.parentElement) if (!n.matches('mark')) return false; return true };
+  try { range.surroundContents(m) } catch (e) {
+    if (!cuttable(range.startContainer) || !cuttable(range.endContainer)) { hidePop(); toast('Highlighting works inside one paragraph at a time.'); return null }
+    m.appendChild(range.extractContents()); range.insertNode(m);
+  }
+  range = null; getSelection().removeAllRanges(); hidePop(); return m;
+}
+$('popHl').onclick = () => { if (mark()) marksChanged() };
+$('popNote').onclick = () => {
+  const m = mark(); if (!m) return;
+  const id = 'n' + Date.now(); m.className = 'noted'; m.dataset.note = id; S.notes[id] = ''; marksChanged();
+  showNotes(); $('notes').querySelector(`[data-note="${id}"]`)?.focus();
+};
+// click a highlight to remove it; click a noted one to open its note
+$('passage').addEventListener('click', e => { const m = e.target.closest('mark'); if (!m || !getSelection().isCollapsed) return; m.dataset.note ? showNotes() : (unwrap(m), marksChanged()) });
+function showNotes() {
+  side('notes');
+  const marks = all('#text mark[data-note]');
+  $('notes').innerHTML = '<h3>Notes <button type="button" class="icon" data-x aria-label="Close notes">✕</button></h3>' + (marks.length ? '' : '<p>Select text in the task, then choose Note.</p>') +
+    marks.map(m => `<div><q>${esc(m.textContent)}</q><textarea aria-label="Note" data-note="${m.dataset.note}">${esc(S.notes[m.dataset.note] || '')}</textarea><button type="button" class="del" data-del="${m.dataset.note}">Delete note</button></div>`).join('');
+}
+$('notes').onclick = e => {
+  if (e.target.closest('[data-x]')) return side(null);
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  delete S.notes[d.dataset.del]; const m = document.querySelector(`#text mark[data-note="${d.dataset.del}"]`); if (m) unwrap(m); marksChanged(); showNotes();
+};
+$('notes').oninput = e => { S.notes[e.target.dataset.note] = e.target.value };
+$('noteBtn').onclick = () => $('notes').hidden ? showNotes() : side(null);
+
+/* outline sheet: each section ends with note lines for extra ideas */
+const box = (k, v, hint, cls, label) => `<span class="grow${cls}" data-v="${esc(v || hint)}"><textarea rows="1" data-o="${k}" data-hint="${esc(hint)}" placeholder="${esc(hint)}"${label ? ` aria-label="${esc(label)}"` : ''} ${NOSPELL}>${esc(v)}</textarea></span>`;
+function buildSheet() {
+  $('sheet').innerHTML = OUTLINE.map((p, i) => `<div><h3>${esc(p.title)}${p.role ? ` <small>${esc(p.role)}</small>` : ''}</h3>` +
+    p.lines.map(([label, hint], j) => { const k = i + '_' + j;
+      return `<label class="line"><span>${esc(label)}</span>${box(k, S.outline[k] || '', hint, '')}</label>` }).join('') +
+    `<div class="line">${box(i + 'n', S.outline[i + 'n'] || '', 'Extra ideas', ' extra', `Extra ideas for ${p.title}`)}</div></div>`).join('');
+}
+$('sheet').addEventListener('input', e => { const t = e.target; S.outline[t.dataset.o] = t.value; t.parentNode.dataset.v = t.value || t.dataset.hint });
+// Enter on a headline goes to the next line, and in the notes it adds a line. The arrows move between lines.
+$('sheet').addEventListener('keydown', e => {
+  const t = e.target; if (!t.dataset.o || e.isComposing || e.shiftKey) return;
+  const enter = e.key === 'Enter' && !t.dataset.o.endsWith('n');
+  const next = enter || (e.key === 'ArrowDown' && t.selectionEnd === t.value.length), prev = e.key === 'ArrowUp' && t.selectionStart === 0;
+  if (!next && !prev) return;
+  const list = all('#sheet textarea'), to = list[list.indexOf(t) + (next ? 1 : -1)];
+  e.preventDefault(); if (to) { to.focus(); to.selectionStart = to.selectionEnd = to.value.length }
+});
+/* essay */
+function count() {
+  const n = words(S.essay), left = TEST.minWords - n;
+  $('wc').textContent = n; $('target').classList.toggle('met', left <= 0);
+  $('target').textContent = left <= 0 ? `${TEST.minWords} words reached ✓` : n ? `${left} more to reach ${TEST.minWords}` : '';
+}
+$('essay').addEventListener('input', () => { S.essay = $('essay').value; count() });
+/* cut, copy, paste buttons; the keyboard shortcuts are left alone */
+document.querySelector('.tools').addEventListener('pointerdown', e => e.preventDefault());
+document.querySelector('.tools').addEventListener('click', async e => {
+  const b = e.target.closest('[data-clip]'); if (!b) return;
+  const op = b.dataset.clip, t = $('essay'), key = {cut: 'X', copy: 'C', paste: 'V'}[op];
+  const changed = () => t.dispatchEvent(new Event('input', {bubbles: true}));
+  t.focus({preventScroll: true});
+  const a = t.selectionStart, z = t.selectionEnd;
+  try {
+    if (op === 'paste') {
+      const text = await navigator.clipboard.readText();
+      if (S.phase === 'done' || !text) return;
+      t.focus({preventScroll: true});
+      if (!document.execCommand('insertText', false, text)) { t.setRangeText(text, t.selectionStart, t.selectionEnd, 'end'); changed() }
+    } else {
+      if (a === z) return toast('Select some text first.');
+      if (!document.execCommand(op)) {
+        await navigator.clipboard.writeText(t.value.slice(a, z));
+        if (op === 'cut') { t.setRangeText('', a, z, 'end'); changed() }
+      }
+    }
+  } catch (err) { toast(`This browser blocked the button. Press ${MAC ? '⌘' : 'Ctrl+'}${key} instead.`) }
+});
+
+/* clocks: all three run from the start time. The header counts the whole test; the outline clock
+   runs first, then the writing clock. Nothing locks or submits when time runs out. */
+all('[data-clock]').forEach(b => b.innerHTML = '<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b></b><span class="word"></span></div><span class="bar"><i></i></span>');
+function mini(k, left, dur, warn, low, word) {
+  const el = document.querySelector(`[data-clock="${k}"]`), secs = Math.round(left / 1000);
+  el.querySelector('b').textContent = secs < 0 ? '+' + mmss(-secs) : mmss(secs);
+  el.querySelector('.word').textContent = word;
+  el.querySelector('i').style.width = Math.max(0, left / dur * 100) + '%';
+  el.className = 'mini' + (word === 'starts next' || word === 'finished' ? ' idle' : left <= low * MIN ? ' low' : left <= warn * MIN ? ' warn' : '');
+}
+function tick() {
+  if (!S || S.phase === 'done') return;
+  const gone = Math.max(0, Date.now() - S.start), left = Math.max(0, Math.round((DUR - gone) / 1000));
+  $('num').textContent = left >= 60 ? Math.ceil(left / 60) : left;
+  $('unit').textContent = left >= 60 ? (left > 60 ? 'minutes' : 'minute') : left ? 'seconds' : 'minutes';
+  $('fill').style.width = left / (DUR / 1000) * 100 + '%';
+  $('clock').className = left <= 300 ? 'low' : left <= 600 ? 'warn' : '';
+  $('clock').title = mmss(left);
+  const planning = gone < PLAN;
+  mini('plan', Math.max(0, PLAN - gone), PLAN, 4, 2, planning ? 'to plan' : 'finished');
+  mini('write', planning ? WRITE : DUR - gone, WRITE, 10, 5, planning ? 'starts next' : gone > DUR ? 'over time' : 'to write');
+  // each message shows once, and not for a stage that ended while the page was closed
+  const stage = planning ? 0 : gone < DUR ? 1 : 2;
+  if (stage > S.stage) { S.stage = stage; save(); toast(stage === 1 ? 'Outline time is up. Your writing clock has started.' : 'Time is up. Finish your sentence, check, then submit.') }
+}
+
+/* start and resume */
+function enter() {
+  $('start').hidden = true; $('exam').hidden = false;
+  $('who').textContent = `${S.name} · ${S.code}`;
+  buildTask(); buildSheet(); $('essay').value = S.essay; count(); tick(); save(); fitAll();
+  clearInterval(timer); timer = setInterval(tick, 500);
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), code = $('cls').value.trim();
+  if (!name || !code) { $('err').textContent = 'Enter your name and class code.'; $(name ? 'cls' : 'name').focus(); return }
+  S = {v: 3, name, code, phase: 'writing', start: Date.now(), stage: 0, outline: {}, essay: '', notes: {}, marked: '', checks: []};
+  enter();
+};
+
+/* review and submit */
+$('reviewBtn').onclick = () => {
+  modal(`<h2 id="mtitle">Review your essay</h2><div class="grid">${paragraphs().map((p, i) => `<div>Paragraph ${i + 1}: <b>${words(p)} words</b></div>`).join('')}<div>Total: <b>${words(S.essay)} words</b></div></div>
+    <div class="checks block">${TEST.checklist.map((t, i) => `<label><input type="checkbox" data-c="${i}"${S.checks[i] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div><div class="btns"><button type="button" class="outline" id="dl">Download (.txt)</button><button type="button" class="primary" data-close data-focus>Close</button></div>`, true);
+  $('dl').onclick = download;
+};
+$('box').addEventListener('change', e => { if (e.target.dataset.c) { S.checks[e.target.dataset.c] = e.target.checked; save() } });
+$('submitBtn').onclick = () => {
+  const n = words(S.essay);
+  modal(`<h2 id="mtitle">Submit your essay?</h2><p>You have written ${n} word${n === 1 ? '' : 's'}.${n < TEST.minWords ? ` The task asks for at least ${TEST.minWords}.` : ''} You cannot change your essay after submitting.</p><div class="btns"><button type="button" class="outline" data-close data-focus>Keep working</button><button type="button" class="primary" id="yes">Submit</button></div>`);
+  $('yes').onclick = submit;
+};
+function submit() {
+  if (!S || S.phase === 'done') return;
+  S.phase = 'done'; S.submitted = Date.now(); S.status = 'sending';
+  clearInterval(timer); close(); side(null); hidePop(); save(); showFinish(); send();
+}
+
+/* sending and the finish screen */
+// The reading exercises' sheet has six columns, so the details go on the first line of the essay cell.
+function report() {
+  const d = new Date(S.submitted), two = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  return `[time taken ${mmss(Math.floor((S.submitted - S.start) / 1000))} | words per paragraph ${paragraphs().map(words).join(', ') || 0} | total ${words(S.essay)} words | ${stamp}]\n\n${S.essay.trim()}`;
+}
+function send() {
+  if (!TEST.sendToSheet) { S.status = 'off'; save(); return paintStatus() }
+  const url = `${TEST.sheetUrl}?${new URLSearchParams({assignmentName: NAME, assignment: NAME, name: S.name, studentClass: S.code, score: report(), total: `${words(S.essay)} words`})}`;
+  S.status = 'sending'; paintStatus();
+  const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 20000);
+  // no-cors: the browser can tell that the request failed, but cannot read the sheet's reply
+  fetch(url, {mode: 'no-cors', cache: 'no-store', signal: stop.signal})
+    .then(() => S.status = url.length > 7500 ? 'long' : 'sent')
+    .catch(() => S.status = 'failed')
+    .finally(() => { clearTimeout(limit); save(); paintStatus() });
+}
+function paintStatus() {
+  const [cls, text] = {
+    sending: ['wait', 'Saved on this device. Sending to your mentor…'],
+    sent: ['', '<b>Saved ✓</b> Your essay was sent to your mentor.'],
+    long: ['wait', '<b>Saved.</b> Your essay is very long, so please also copy it and send it to your mentor.'],
+    failed: ['bad', '<b>Saved on this device, but not sent.</b> Press “Copy essay” and send it to your mentor yourself, or try again.'],
+    off: ['', '<b>Saved ✓</b> Press “Copy essay” and send it to your mentor.']
+  }[S.status] || ['bad', 'Press “Copy essay” and send it to your mentor.'];
+  $('status').className = 'note ' + cls; $('status').innerHTML = text;
+  $('retry').hidden = S.status !== 'failed';
+}
+function showFinish() {
+  $('start').hidden = true; $('exam').hidden = true; $('toast').hidden = true; $('finish').hidden = false;
+  const met = words(S.essay) >= TEST.minWords;
+  $('finish').innerHTML = `<div class="card"><img class="bird" src="../assets/${met ? 'approved' : 'queencard'}.png" alt=""><h1>${esc(NAME)}</h1><p>${esc(S.name)} · ${esc(S.code)}</p>
+    <div id="status" class="note" role="status"></div><p class="say">${words(S.essay)} words${met ? '' : `. Aim for ${TEST.minWords} next time.`}</p><div class="essay" id="final">${esc(S.essay.trim()) || '<i>No answer was written.</i>'}</div>
+    <div class="btns"><button type="button" class="primary" id="copyBtn">Copy essay</button><button type="button" class="outline" id="dlBtn">Download (.txt)</button><button type="button" class="outline" id="retry" hidden>Try sending again</button><button type="button" class="outline" id="home">Return to start</button></div></div>`;
+  $('copyBtn').onclick = copyEssay; $('dlBtn').onclick = download; $('retry').onclick = send;
+  $('home').onclick = () => {
+    modal(`<h2 id="mtitle">Return to start?</h2><p>This clears your essay from this page. Copy it first if you still need it.</p><div class="btns"><button type="button" class="outline" data-close data-focus>Stay here</button><button type="button" class="primary" id="yes">Return to start</button></div>`);
+    $('yes').onclick = () => { discard = true; set(KEY, null); location.reload() };
+  };
+  paintStatus();
+}
+function download() {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([`${NAME}\n${S.name} · ${S.code}\n\n${S.essay.trim()}\n`], {type: 'text/plain;charset=utf-8'}));
+  a.href = url; a.download = `${NAME.replace(/[:.]/g, '')} - ${S.name}.txt`.replace(/[\\/:*?"<>|]/g, ' ');
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function copyEssay() {
+  try { await navigator.clipboard.writeText(S.essay.trim()) }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents($('final'));
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    if (!document.execCommand('copy')) return toast(`Your essay is selected. Press ${MAC ? '⌘' : 'Ctrl+'}C to copy it.`);
+  }
+  toast('Essay copied.');
+}
+
+/* autosave, leaving the page, resume */
+setInterval(save, 5000);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { document.hidden ? save() : tick() });
+addEventListener('beforeunload', e => { if (S && S.phase !== 'done' && !discard) { save(); e.preventDefault(); e.returnValue = '' } });
+
+let saved = null; try { saved = JSON.parse(get(KEY)) } catch (e) {}
+if (saved && saved.v === 3) {
+  if (saved.phase === 'done') { S = saved; if (S.status === 'sending') S.status = 'failed'; showFinish() }
+  else {
+    $('resume').hidden = false; $('fields').hidden = true;
+    $('resumeText').textContent = `${saved.name} (${saved.code}) has an unfinished attempt.`;
+    $('resumeBtn').onclick = () => { S = saved; enter() };
+    $('overBtn').onclick = () => {
+      modal(`<h2 id="mtitle">Start over?</h2><p>This deletes the unfinished essay and outline.</p><div class="btns"><button type="button" class="outline" data-close data-focus>Keep it</button><button type="button" class="primary" id="yes">Start over</button></div>`);
+      $('yes').onclick = () => { set(KEY, null); saved = null; close(); $('resume').hidden = true; $('fields').hidden = false };
+    };
+  }
+}
+})();
+
+</script>
+</body>
+</html>
