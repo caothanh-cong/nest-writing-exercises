@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exercise 1: Sports Spending (Writing Task 2)</title>
+<title>NEST Writing: Sports Spending [Task 2]</title>
 <link rel="icon" href="../assets/nest%20icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -403,7 +403,7 @@ const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSto
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY = 'nest_' + TEST.id, MIN = 60000;
 const PLAN = TEST.minutesOutline * MIN, WRITE = TEST.minutesWriting * MIN, DUR = PLAN + WRITE;
-const NAME = `Exercise ${TEST.number}: ${TEST.title} (Writing Task ${TEST.task})`;
+const NAME = `NEST Writing: ${TEST.short || TEST.title} [Task ${TEST.task}]`;  // start screen, sheet and download
 const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform);
 const PHONE = matchMedia('(max-width:860px)');
 const NOSPELL = 'spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"';

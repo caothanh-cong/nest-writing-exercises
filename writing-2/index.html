@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exercise 2: Internet Use in Southeast Asia (Writing Task 1)</title>
+<title>NEST Writing: Internet Use [Task 1]</title>
 <link rel="icon" href="../assets/nest%20icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -325,6 +325,7 @@ const TEST = {
   number: 2,
   task: 1,                              // Writing Task 1 or 2, shown in the name and sent to the sheet
   title: 'Internet Use in Southeast Asia',
+  short: 'Internet Use',                // concise title for the name sent to the sheet; leave out if the title is short
 
   minutesOutline: 5,                    // outline clock first, then writing; the header counts both together
   minutesWriting: 15,
@@ -396,7 +397,7 @@ const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSto
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY = 'nest_' + TEST.id, MIN = 60000;
 const PLAN = TEST.minutesOutline * MIN, WRITE = TEST.minutesWriting * MIN, DUR = PLAN + WRITE;
-const NAME = `Exercise ${TEST.number}: ${TEST.title} (Writing Task ${TEST.task})`;
+const NAME = `NEST Writing: ${TEST.short || TEST.title} [Task ${TEST.task}]`;  // start screen, sheet and download
 const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform);
 const PHONE = matchMedia('(max-width:860px)');
 const NOSPELL = 'spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"';
