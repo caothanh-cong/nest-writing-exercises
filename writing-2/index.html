@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exercise 2: Getting to School (Writing Task 1)</title>
+<title>Exercise 2: Internet Use in Southeast Asia (Writing Task 1)</title>
 <link rel="icon" href="../assets/nest%20icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -321,10 +321,10 @@ mark.noted{border-bottom:2px solid var(--primary)}
 <script>
 /* ================= EDIT THIS BLOCK FOR EACH EXERCISE ================= */
 const TEST = {
-  id: 'writing-2',                      // unique per exercise, so saved attempts never collide
+  id: 'writing-2-internet',                      // unique per exercise, so saved attempts never collide
   number: 2,
   task: 1,                              // Writing Task 1 or 2, shown in the name and sent to the sheet
-  title: 'Getting to School',
+  title: 'Internet Use in Southeast Asia',
 
   minutesOutline: 5,                    // outline clock first, then writing; the header counts both together
   minutesWriting: 15,
@@ -334,34 +334,39 @@ const TEST = {
   sheetUrl: 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec',
 
   taskLine: 'You should spend about 20 minutes on this task.',
-  prompt: 'The chart below shows how secondary school students in one town travelled to school in 2005, 2015 and 2025.',
+  prompt: 'The chart below shows the percentage of the population using the internet in four Southeast Asian countries in 2004, 2014 and 2024.',
   question: 'Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
   wordLine: 'Write at least 150 words.',
 
-  /* bar chart (practice data): one group of bars per travel method, one bar per year */
+  /* bar chart, real data: one group of bars per country, one bar per year.
+     Like the official IELTS sample, the bars carry no numbers: students read them off the axis. */
   chart: {
-    title: 'How students travelled to school (%)',
-    years: ['2005', '2015', '2025'],
-    groups: [['Walking', [40, 28, 15]], ['Bicycle', [35, 30, 18]], ['Motorbike (with a parent)', [15, 27, 40]], ['Bus', [10, 15, 27]]]
+    title: 'Internet users in four countries',
+    axis: '% of population',
+    max: 100, tick: 10,
+    years: ['2004', '2014', '2024'],
+    groups: [['Indonesia', [2.60, 17.14, 72.78]], ['Malaysia', [42.25, 63.67, 98.02]], ['Philippines', [5.24, 34.70, 67.26]], ['Vietnam', [7.64, 41.00, 84.15]]],
+    source: 'World Bank, World Development Indicators (ITU data), CC BY 4.0',
+    sourceUrl: 'https://data.worldbank.org/indicator/IT.NET.USER.ZS'
   },
 
-  checklist: ['My introduction paraphrases the task.', 'My overview has the main trends and no numbers.', 'I compare figures and do not only list them.', 'I use the past tense and every figure has %.', 'There is no opinion and no reason.'],
+  checklist: ['My introduction paraphrases the task.', 'My overview has the main trends and no numbers.', 'I compare figures and do not only list them.', 'My figures match the chart and have %.', 'There is no opinion and no reason.'],
 
   /* key vocab: 5 words and 5 phrases for this task, about band 7; vi = Vietnamese */
   vocab: {
     words: [
       {term: 'proportion', type: 'n', vi: 'tỉ lệ', similar: ['share', 'percentage']},
-      {term: 'commute', type: 'v', vi: 'đi lại hằng ngày', similar: ['travel']},
-      {term: 'decline', type: 'v', vi: 'giảm', similar: ['fall', 'drop']},
-      {term: 'overtake', type: 'v', vi: 'vượt qua', similar: ['pass', 'outnumber']},
+      {term: 'surge', type: 'v', vi: 'tăng vọt', similar: ['soar', 'rise sharply']},
+      {term: 'overtake', type: 'v', vi: 'vượt qua', similar: ['pass', 'move ahead of']},
+      {term: 'considerably', type: 'adv', vi: 'đáng kể', similar: ['significantly', 'much']},
       {term: 'respectively', type: 'adv', vi: 'lần lượt là', similar: ['in that order']}
     ],
     phrases: [
-      {term: 'a steady rise in', vi: 'sự tăng đều đặn về', similar: ['a gradual increase in']},
-      {term: 'fall by more than half', vi: 'giảm hơn một nửa', similar: ['drop to less than half']},
-      {term: 'the most popular means of transport', vi: 'phương tiện đi lại phổ biến nhất', similar: ['the most common way to travel']},
-      {term: 'almost triple', vi: 'tăng gần gấp ba', similar: ['increase nearly threefold']},
-      {term: 'the opposite trend', vi: 'xu hướng ngược lại', similar: ['the reverse pattern']}
+      {term: 'internet penetration', vi: 'tỉ lệ người dân dùng internet', similar: ['the level of internet use']},
+      {term: 'narrow the gap', vi: 'thu hẹp khoảng cách', similar: ['reduce the difference']},
+      {term: 'see the steepest rise', vi: 'có mức tăng mạnh nhất', similar: ['grow the fastest']},
+      {term: 'start from a low base', vi: 'bắt đầu từ mức thấp', similar: ['begin at a low level']},
+      {term: 'remain well ahead of', vi: 'vẫn dẫn trước khá xa', similar: ['stay much higher than']}
     ]
   }
 };
@@ -485,17 +490,16 @@ addEventListener('resize', () => { fitAll(); hidePop() });
 
 /* the task, with highlights and notes kept if the page reloads */
 const chart = c => {
-  const fills = ['#d9a48f', '#b95a40', '#6d2f1f'], W = 480, base = 250, scale = 4.4, step = (W - 40) / c.groups.length;
-  let s = `<svg viewBox="0 56 ${W} 246" role="img" aria-label="${esc(c.title)}" style="width:100%;height:auto;user-select:none;fill:currentColor;stroke:none;font-size:12px">`;
-  [0, 10, 20, 30, 40].forEach(v => s += `<line x1="34" x2="${W}" y1="${base - v * scale}" y2="${base - v * scale}" style="stroke:currentColor;opacity:.18"/><text x="28" y="${base - v * scale + 4}" text-anchor="end">${v}</text>`);
+  const fills = ['#e0ab96', '#b95a40', '#7a3423'], W = 480, base = 250, scale = 190 / c.max, step = (W - 40) / c.groups.length;
+  let s = `<svg viewBox="0 30 ${W} 262" role="img" aria-label="${esc(c.title)}, ${esc(c.axis)}" style="width:100%;height:auto;user-select:none;fill:currentColor;stroke:none;font-size:12px"><text x="6" y="42">${esc(c.axis)}</text>`;
+  for (let v = 0; v <= c.max; v += c.tick) s += `<line x1="34" x2="${W}" y1="${base - v * scale}" y2="${base - v * scale}" style="stroke:currentColor;opacity:${v ? .18 : .6}"/><text x="28" y="${base - v * scale + 4}" text-anchor="end">${v}</text>`;
   c.groups.forEach(([name, vals], i) => {
     const x = 40 + i * step;
-    vals.forEach((v, j) => s += `<rect x="${x + 12 + j * 29}" y="${base - v * scale}" width="27" height="${v * scale}" style="fill:${fills[j]}"/><text x="${x + 25.5 + j * 29}" y="${base - v * scale - 5}" text-anchor="middle">${v}</text>`);
-    s += `<text x="${x + 55}" y="${base + 17}" text-anchor="middle" style="font-size:11px">${esc(name.replace(' (with a parent)', ''))}</text>`;
-    if (name.includes('(with a parent)')) s += `<text x="${x + 55}" y="${base + 30}" text-anchor="middle" style="font-size:10px">(with a parent)</text>`;
+    vals.forEach((v, j) => s += `<rect x="${x + 12 + j * 29}" y="${base - v * scale}" width="27" height="${v * scale}" style="fill:${fills[j]};stroke:currentColor;stroke-width:.6"/>`);
+    s += `<text x="${x + 54.5}" y="${base + 17}" text-anchor="middle">${esc(name)}</text>`;
   });
-  c.years.forEach((y, j) => s += `<rect x="${160 + j * 70}" y="286" width="11" height="11" style="fill:${fills[j]}"/><text x="${176 + j * 70}" y="296">${y}</text>`);
-  return `<figure style="margin:14px 0"><figcaption><b>${esc(c.title)}</b></figcaption>${s}</svg></figure>`;
+  c.years.forEach((y, j) => s += `<rect x="${160 + j * 70}" y="278" width="11" height="11" style="fill:${fills[j]};stroke:currentColor;stroke-width:.6"/><text x="${176 + j * 70}" y="288">${y}</text>`);
+  return `<figure style="margin:14px 0"><figcaption><b>${esc(c.title)}</b></figcaption>${s}</svg><div style="font-size:.8em;opacity:.8">Source: <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener" style="color:inherit">${esc(c.source)}</a></div></figure>`;
 };
 const task = () => `<h2>WRITING TASK ${TEST.task}</h2><div>${esc(TEST.taskLine)}</div><h1>${esc(TEST.title)}</h1><div class="block prompt"><p>${esc(TEST.prompt)}</p><p>${esc(TEST.question)}</p></div>${chart(TEST.chart)}<p class="least">${esc(TEST.wordLine)}</p>`;
 function buildTask() {
