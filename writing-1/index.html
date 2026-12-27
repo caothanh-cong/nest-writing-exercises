@@ -211,6 +211,13 @@ mark.noted{border-bottom:2px solid var(--primary)}
 .tools{display:flex;gap:6px}
 #paper{flex:1;min-height:0;display:flex;margin:0 16px;background:var(--card);overflow:hidden}
 #essay{flex:1;min-width:0;display:block;resize:none;border:0;outline:none;background:none;padding:12px 18px;font-size:var(--fs);line-height:1.8}
+/* closed at the start of the test, so students outline first */
+#lock{display:none;flex:1;align-items:center;justify-content:center;gap:8px;padding:12px;color:var(--muted);font-weight:700}
+#lock svg{width:18px;height:18px}
+#writing.locked #lock{display:flex}
+#writing.locked #essay{display:none}
+#writing.locked #paper{background:var(--field)}
+#writing.locked .count{opacity:.5}
 .count{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 20px 10px;font-size:14px;font-weight:700}
 #target{color:var(--amber)}#target.met{color:var(--ok)}
 
@@ -304,7 +311,7 @@ mark.noted{border-bottom:2px solid var(--primary)}
    <div id="split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize outline"><span></span></div>
    <section class="pane" id="writing" aria-label="Your essay">
     <div class="whead"><h2>Your essay</h2><div class="tools"><button type="button" class="small" data-clip="cut">Cut</button><button type="button" class="small" data-clip="copy">Copy</button><button type="button" class="small" data-clip="paste">Paste</button></div><div class="mini" data-clock="write"></div></div>
-    <div id="paper" class="block"><textarea id="essay" aria-label="Your essay" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></textarea></div>
+    <div id="paper" class="block"><div id="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Finish the outline first</div><textarea id="essay" aria-label="Your essay" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></textarea></div>
     <div class="count"><span>Word count: <b id="wc">0</b></span><span id="target"></span></div>
    </section>
   </div>
@@ -329,6 +336,7 @@ const TEST = {
 
   minutesOutline: 10,                   // outline clock first, then writing; the header counts both together
   minutesWriting: 40,
+  minutesLocked: 5,                     // the essay box stays closed this long, so students outline first (Task 2: 5, Task 1: 3). Never shown to them
   minWords: 250,
 
   sendToSheet: true,                    // false = no sending, students use the Copy button only
@@ -402,7 +410,7 @@ const get = k => { try { return localStorage.getItem(k) } catch (e) { return nul
 const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY = 'nest_' + TEST.id, MIN = 60000;
-const PLAN = TEST.minutesOutline * MIN, WRITE = TEST.minutesWriting * MIN, DUR = PLAN + WRITE;
+const PLAN = TEST.minutesOutline * MIN, WRITE = TEST.minutesWriting * MIN, DUR = PLAN + WRITE, LOCK = TEST.minutesLocked * MIN;
 const NAME = `NEST Writing: ${TEST.short || TEST.title} [Task ${TEST.task}]`;  // start screen, sheet and download
 const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform);
 const PHONE = matchMedia('(max-width:860px)');
@@ -603,7 +611,14 @@ document.querySelector('.tools').addEventListener('click', async e => {
 });
 
 /* clocks: all three run from the start time. The header counts the whole test; the outline clock
-   runs first, then the writing clock. Nothing locks or submits when time runs out. */
+   runs first, then the writing clock. Nothing locks or submits when time runs out.
+   The essay box is closed for the first LOCK minutes, then opens quietly without moving the cursor. */
+const locked = () => Date.now() - S.start < LOCK;
+function lock() {
+  const on = locked();
+  $('writing').classList.toggle('locked', on);
+  $('essay').disabled = on; all('.tools button').forEach(b => b.disabled = on);
+}
 all('[data-clock]').forEach(b => b.innerHTML = '<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b></b><span class="word"></span></div><span class="bar"><i></i></span>');
 function mini(k, left, dur, warn, low, word) {
   const el = document.querySelector(`[data-clock="${k}"]`), secs = Math.round(left / 1000);
@@ -614,6 +629,7 @@ function mini(k, left, dur, warn, low, word) {
 }
 function tick() {
   if (!S || S.phase === 'done') return;
+  lock();
   const gone = Math.max(0, Date.now() - S.start), left = Math.max(0, Math.round((DUR - gone) / 1000));
   $('num').textContent = left >= 60 ? Math.ceil(left / 60) : left;
   $('unit').textContent = left >= 60 ? (left > 60 ? 'minutes' : 'minute') : left ? 'seconds' : 'minutes';
@@ -651,6 +667,7 @@ $('reviewBtn').onclick = () => {
 };
 $('box').addEventListener('change', e => { if (e.target.dataset.c) { S.checks[e.target.dataset.c] = e.target.checked; save() } });
 $('submitBtn').onclick = () => {
+  if (locked()) return toast('Finish the outline first.');
   const n = words(S.essay);
   modal(`<h2 id="mtitle">Submit your essay?</h2><p>You have written ${n} word${n === 1 ? '' : 's'}.${n < TEST.minWords ? ` The task asks for at least ${TEST.minWords}.` : ''} You cannot change your essay after submitting.</p><div class="btns"><button type="button" class="outline" data-close data-focus>Keep working</button><button type="button" class="primary" id="yes">Submit</button></div>`);
   $('yes').onclick = submit;
@@ -664,9 +681,10 @@ function submit() {
 /* sending and the finish screen */
 // The reading exercises' sheet has six columns, so the details go on the first line of the essay cell.
 function report() {
+  const lines = OUTLINE.flatMap((p, i) => p.lines.map((_, j) => S.outline[i + '_' + j])), filled = lines.filter(v => v && v.trim()).length;
   const d = new Date(S.submitted), two = n => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
-  return `[time taken ${mmss(Math.floor((S.submitted - S.start) / 1000))} | words per paragraph ${paragraphs().map(words).join(', ') || 0} | total ${words(S.essay)} words | ${stamp}]\n\n${S.essay.trim()}`;
+  return `[time taken ${mmss(Math.floor((S.submitted - S.start) / 1000))} | words per paragraph ${paragraphs().map(words).join(', ') || 0} | total ${words(S.essay)} words | outline ${filled} of ${lines.length} lines | ${stamp}]\n\n${S.essay.trim()}`;
 }
 function send() {
   if (!TEST.sendToSheet) { S.status = 'off'; save(); return paintStatus() }
